@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1a1f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<title>Catch a Fish</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>🎣 Catch a Fish</h1></header>
+<main>
+
+<!-- 1. NEUER FANG -->
+<section id="v-new" class="view active">
+<form id="f" autocomplete="off">
+<h2 id="ftitle">Neuer Fang</h2>
+
+<div class="card"><h3>Ort &amp; Zeit</h3>
+<label>Fangort<input id="place" list="places" required placeholder="z. B. Havel, Kieler Förde"></label>
+<datalist id="places"></datalist>
+<label>Datum &amp; Uhrzeit<input type="datetime-local" id="dt" required></label>
+</div>
+
+<div class="card"><h3>Foto</h3>
+<div class="row"><button type="button" class="btn" id="cam">📷 Kamera</button><button type="button" class="btn" id="gal">🖼 Galerie</button></div>
+<input type="file" id="fcam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fgal" accept="image/*" hidden>
+<div id="prev" hidden><img id="pimg" alt="Vorschau"><button type="button" class="btn danger" id="pdel">🗑 Foto löschen</button></div>
+</div>
+
+<div class="card"><h3>Wetter &amp; Bedingungen</h3>
+<div class="grid">
+<label>Windstärke<div class="row"><input type="number" id="wind" min="0" step="any" inputmode="decimal"><select id="wunit"><option>Bft</option><option>km/h</option></select></div></label>
+<label>Windrichtung<select id="wdir"></select></label>
+<label>Lufttemp. (°C)<input type="number" id="airT" step="any" inputmode="decimal"></label>
+<label>Wassertemp. (°C)<input type="number" id="waterT" step="any" inputmode="decimal"></label>
+</div>
+<label>Helligkeit<select id="light"></select></label>
+<label>Mondphase (automatisch, änderbar)<div class="row"><select id="moon"></select><button type="button" class="btn" id="moonauto" style="flex:0 0 auto">Auto</button></div></label>
+</div>
+
+<div class="card"><h3>Fisch &amp; Fangplatz</h3>
+<label>Fischart<select id="species"></select></label>
+<label>Andere Art (Freitext, überschreibt Auswahl)<input id="spfree" placeholder="z. B. Wels"></label>
+<div class="grid">
+<label>Fischgröße (cm)<input type="number" id="size" min="0" step="any" inputmode="decimal"></label>
+<label>Fangtiefe (m)<input type="number" id="depth" min="0" step="any" inputmode="decimal"></label>
+</div>
+</div>
+
+<div class="card"><h3>Köder</h3>
+<label>Köderkategorie<select id="lureCat"></select></label>
+<div class="grid">
+<label>Ködergröße (cm)<input type="number" id="lureSize" min="0" step="any" inputmode="decimal"></label>
+<label>Ködergewicht (g)<input type="number" id="lureWeight" min="0" step="any" inputmode="decimal"></label>
+</div>
+<label>Köderführung<select id="lureMove"></select></label>
+<label>Köder-Notizen (Modell, Farbe, Dekor, Hakengröße)<textarea id="lureNotes"></textarea></label>
+</div>
+
+<div class="card"><h3>Notizen</h3>
+<label>Spot-Details, Strömung, Kraut, Bissverhalten …<textarea id="notes"></textarea></label>
+</div>
+
+<div class="row"><button type="button" class="btn" id="cancel" hidden>Abbrechen</button><button type="submit" class="btn pri">💾 Fang speichern</button></div>
+</form>
+</section>
+
+<!-- 2. FANGLISTE -->
+<section id="v-list" class="view">
+<h2>Fangliste</h2>
+<div class="card">
+<input type="search" id="q" placeholder="🔍 Suchen …">
+<div class="grid" style="margin-top:10px">
+<label>Fischart<select id="lsp"></select></label>
+<label>Fangort<select id="lpl"></select></label>
+<label>Köderkategorie<select id="llu"></select></label>
+<span></span>
+<label>Von<input type="date" id="lfrom"></label>
+<label>Bis<input type="date" id="lto"></label>
+</div>
+<div class="row"><button class="btn" id="exp" type="button">⬇ Export (JSON)</button><button class="btn" id="imp" type="button">⬆ Import (JSON)</button></div>
+<input type="file" id="impf" accept="application/json,.json" hidden>
+</div>
+<p id="lcount" class="mu"></p>
+<div id="items"></div>
+</section>
+
+<!-- 3. STATISTIK -->
+<section id="v-stats" class="view">
+<h2>Auswertung</h2>
+<div class="card"><h3>Vorlagen</h3><div class="chips" id="presets"></div>
+<h3 style="margin-top:12px">Favoriten</h3><div class="chips" id="favs"></div></div>
+<div class="card"><h3>Diagramm</h3>
+<label>Typ<select id="ctype"></select></label>
+<div class="grid">
+<label>X-Achse<select id="cx"></select></label>
+<label>Y-Achse<select id="cy"></select></label>
+<label>Aggregation<select id="cagg"></select></label>
+<label>Gruppieren nach<select id="cgroup"></select></label>
+</div>
+<label class="chk" id="trendw"><input type="checkbox" id="ctrend">Trendlinie anzeigen</label>
+</div>
+<details class="card"><summary>Filter (UND-verknüpft)</summary>
+<div id="filters"></div>
+<button class="btn" id="fclear" type="button" style="width:100%;margin-top:10px">Filter zurücksetzen</button>
+</details>
+<div class="card">
+<div class="chart-box"><canvas id="cv"></canvas></div>
+<p id="cinfo" class="mu"></p>
+<div class="row"><input id="favname" placeholder="Name für Favorit"><button class="btn pri" id="favsave" type="button">★ Speichern</button></div>
+</div>
+</section>
+
+</main>
+
+<nav>
+<button data-v="new" class="on"><span>➕</span>Neuer Fang</button>
+<button data-v="list"><span>📋</span>Fangliste</button>
+<button data-v="stats"><span>📊</span>Statistik</button>
+</nav>
+
+<div id="sheet"></div>
+<div id="toast"></div>
+
+<script src="chart.umd.js"></script>
+<script>window.Chart||document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"><\/script>')</script>
+<script src="app.js"></script>
+</body>
+</html>
